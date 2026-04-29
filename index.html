@@ -140,6 +140,11 @@ html,body{min-height:100%;font-family:'Inter',-apple-system,sans-serif;backgroun
 </footer>
 
 <script>
+
+// Standalone mode - no server
+function api() { return Promise.resolve({}); }
+const currentFlipId = null;
+
 /* ─── NUMBER / CURRENCY FORMATTING ─────────────────────────────────────────── */
 // Converts all type="number" inputs to formatted text inputs with live commas.
 // Use getFormData(form) instead of new FormData(form) to get clean numeric values.
@@ -340,28 +345,7 @@ function initCalculator(target, seedData) {
 /* ─── AUTO-SAVE ─────────────────────────────────────────────────────────────── */
 let _calcSaveTimer = null;
 
-function scheduleCalcSave() {
-  // Only save when we are inside a deal (not the standalone calculator page)
-  if (calcTarget === 'standalone') return;
-  const flipId = typeof currentFlipId !== 'undefined' ? currentFlipId : null;
-  if (!flipId) return;
-  clearTimeout(_calcSaveTimer);
-  _calcSaveTimer = setTimeout(async () => {
-    try {
-      await fetch(`/api/flips/${flipId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ calcData: { ...calcState } }),
-      });
-      const ind = document.getElementById('calc-save-indicator');
-      if (ind) {
-        ind.textContent = '\u2713 Saved';
-        ind.style.opacity = '1';
-        setTimeout(() => { ind.style.opacity = '0'; }, 1800);
-      }
-    } catch(e) { console.warn('Calc save failed:', e); }
-  }, 800); // debounce — wait 800ms after last keystroke
-}
+function scheduleCalcSave() {}
 
 /* ─── COMPUTE ──────────────────────────────────────────────────────────────── */
 function calcCompute(s) {
@@ -983,8 +967,7 @@ function highlightEmptyCalcInputs(root) {
 }
 
 
-// Standalone init
-initCalculator('standalone');
+initCalculator("standalone");
 </script>
 </body>
 </html>
